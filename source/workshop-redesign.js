@@ -189,12 +189,14 @@
       if (!el || !dataView.contains(el)) return;
       if (el.closest('#cgCalibration, #cgRuleEvidence')) {
         if (activeTab !== 'verify') { activeTab = 'verify'; classifyPanels(); }
-      } else if (el.closest('.cg-longterm-fields, [data-panel="cgStageRules"], [data-panel="cgUpgradeRules"], [data-panel="cgEconomy"], #cgGoals')) {
+      } else if (el.closest('.cg-longterm-fields, [data-panel="cgStageRules"], [data-panel="cgUpgradeRules"], [data-panel="cgEconomy"], #cgGoals, [id^="cgRule-growth-"]')) {
+        if (dataView.classList.contains('cg-single-mode') && typeof setEntryMode === 'function') setEntryMode('full');
         if (activeTab !== 'economy') { activeTab = 'economy'; classifyPanels(); }
       } else if (el.closest('#cgForm')) {
         if (activeTab !== 'combat') { activeTab = 'combat'; classifyPanels(); }
       }
     }
+    window.__cgActivateDataTabFor = activateForElement;
 
     dataView.addEventListener('focusin', e => activateForElement(e.target));
 
@@ -343,7 +345,7 @@
       const text = (what.textContent || '').trim();
       if (text === lastWhat) return;
       lastWhat = text;
-      if (!text) { kpis.hidden = true; return; }
+      if (!text) { kpis.hidden = true; results.classList.remove('cg-has-kpis'); return; }
 
       const doneMatch = text.match(/(\d+关全部完成)/);
       const stopMatch = text.match(/(停在第[^；。]+关)/);
@@ -366,6 +368,7 @@
         ['失败 / 购买', `${totalFail} 场失败 · ${purchaseRows} 笔购买`, false]
       ];
       kpis.hidden = false;
+      results.classList.add('cg-has-kpis');
       kpis.innerHTML = cards.map(([k, v, accent]) =>
         `<div class="cg-kpi${accent ? ' cg-kpi-accent' : ''}"><span>${k}</span><strong>${v}</strong></div>`
       ).join('');
@@ -429,18 +432,21 @@
       const isDirty = (state?.textContent || '').includes('未保存') || sText.includes('撤回');
       const inData = !document.getElementById('cgData')?.hidden;
 
-      // Sync inline header button labels with real primary state
+      // Show bottom dock ONLY when editing data, running/busy, previewing, or holding unsaved changes
+      const dockVisible = inData || isBusy || isPreview || isDirty;
+      bar.classList.toggle('cg-dock-hidden', !dockVisible);
+
+      // Sync inline header button labels with real primary state, and hide duplicates when bottom dock is active
       if (solPrimary()) {
         solPrimary().textContent = pText || '查找解决方案';
         solPrimary().disabled = primary.disabled;
+        solPrimary().hidden = dockVisible;
       }
       if (resSearch() && !document.getElementById('cgResults')?.hidden) {
         resSearch().textContent = pText || '查找解决方案';
         resSearch().disabled = primary.disabled;
+        resSearch().hidden = dockVisible;
       }
-
-      // Show bottom dock ONLY when editing data, running/busy, previewing, or holding unsaved changes
-      bar.classList.toggle('cg-dock-hidden', !(inData || isBusy || isPreview || isDirty));
     }
 
     syncBarVisibility();

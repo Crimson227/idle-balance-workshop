@@ -1623,10 +1623,51 @@ body.connected-active #connected > div#cgActionBar {
   flex-shrink: 0;
 }
 #connected .cg-choice input[type="radio"] { margin-top: 4px; }
-#connected .cg-choice h3 { font-family: var(--font-display); font-size: 17px; font-weight: 650; margin: 0 0 6px; }
-#connected .cg-choice p { font-size: 13.5px; margin: 0 0 6px; }
-#connected .cg-choice .cg-verdict { color: var(--accent); font-weight: 600; }
-#connected .cg-choice > [data-stability] { grid-column: 2 / -1; justify-self: start; margin-top: 8px; }
+#connected .cg-choice-body { min-width: 0; }
+#connected .cg-choice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+#connected .cg-choice h3 { font-family: var(--font-display); font-size: 17px; font-weight: 650; margin: 0; }
+#connected .cg-choice .cg-verdict { color: var(--accent); font-size: 13px; font-weight: 600; margin: 0; }
+#connected .cg-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#connected .cg-choice-col {
+  padding: 0 16px 0 0;
+  margin-right: 16px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+#connected .cg-choice-col:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: 0;
+}
+#connected .cg-choice-col > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+#connected .cg-choice-col > p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#connected .cg-choice > [data-stability] { grid-column: 2 / -1; justify-self: start; margin-top: 12px; }
 #connected #cgSearchMore {
   margin: 28px 0 20px;
   padding-top: 20px;
@@ -1933,6 +1974,9 @@ body.connected-active #connected > div#cgActionBar.cg-dock-hidden {
 #connected .cg-kpi-accent strong {
   color: var(--accent);
 }
+#connected #cgResults.cg-has-kpis #cgWhat {
+  display: none;
+}
 
 /* Collapsible Stability Verification Drawer */
 #connected .cg-stability-drawer {
@@ -2078,6 +2122,9 @@ body.connected-active #connected > div#cgActionBar.cg-dock-hidden {
   #connected .connected-actors, #connected .cg-file-actions { grid-template-columns: 1fr; }
   #connected .cg-choice { grid-template-columns: 20px minmax(0, 1fr); padding: 16px 8px; }
   #connected .cg-choice > button { grid-column: 2; justify-self: start; }
+  #connected .cg-choice-grid { grid-template-columns: 1fr; gap: 10px; }
+  #connected .cg-choice-col { padding: 0 0 10px; margin-right: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  #connected .cg-choice-col:last-child { padding-bottom: 0; border-bottom: 0; }
   #connected .cg-bound-row { grid-template-columns: 1fr 1fr; }
   #connected .cg-bound-row > label:first-child { grid-column: 1 / -1; }
   #connected .cg-detail-dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; border: 0; }

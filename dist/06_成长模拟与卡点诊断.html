@@ -1698,10 +1698,51 @@ body.connected-active #connected > div#cgActionBar {
   flex-shrink: 0;
 }
 #connected .cg-choice input[type="radio"] { margin-top: 4px; }
-#connected .cg-choice h3 { font-family: var(--font-display); font-size: 17px; font-weight: 650; margin: 0 0 6px; }
-#connected .cg-choice p { font-size: 13.5px; margin: 0 0 6px; }
-#connected .cg-choice .cg-verdict { color: var(--accent); font-weight: 600; }
-#connected .cg-choice > [data-stability] { grid-column: 2 / -1; justify-self: start; margin-top: 8px; }
+#connected .cg-choice-body { min-width: 0; }
+#connected .cg-choice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+#connected .cg-choice h3 { font-family: var(--font-display); font-size: 17px; font-weight: 650; margin: 0; }
+#connected .cg-choice .cg-verdict { color: var(--accent); font-size: 13px; font-weight: 600; margin: 0; }
+#connected .cg-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#connected .cg-choice-col {
+  padding: 0 16px 0 0;
+  margin-right: 16px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+#connected .cg-choice-col:last-child {
+  padding-right: 0;
+  margin-right: 0;
+  border-right: 0;
+}
+#connected .cg-choice-col > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+#connected .cg-choice-col > p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#connected .cg-choice > [data-stability] { grid-column: 2 / -1; justify-self: start; margin-top: 12px; }
 #connected #cgSearchMore {
   margin: 28px 0 20px;
   padding-top: 20px;
@@ -2008,6 +2049,9 @@ body.connected-active #connected > div#cgActionBar.cg-dock-hidden {
 #connected .cg-kpi-accent strong {
   color: var(--accent);
 }
+#connected #cgResults.cg-has-kpis #cgWhat {
+  display: none;
+}
 
 /* Collapsible Stability Verification Drawer */
 #connected .cg-stability-drawer {
@@ -2153,6 +2197,9 @@ body.connected-active #connected > div#cgActionBar.cg-dock-hidden {
   #connected .connected-actors, #connected .cg-file-actions { grid-template-columns: 1fr; }
   #connected .cg-choice { grid-template-columns: 20px minmax(0, 1fr); padding: 16px 8px; }
   #connected .cg-choice > button { grid-column: 2; justify-self: start; }
+  #connected .cg-choice-grid { grid-template-columns: 1fr; gap: 10px; }
+  #connected .cg-choice-col { padding: 0 0 10px; margin-right: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  #connected .cg-choice-col:last-child { padding-bottom: 0; border-bottom: 0; }
   #connected .cg-bound-row { grid-template-columns: 1fr 1fr; }
   #connected .cg-bound-row > label:first-child { grid-column: 1 / -1; }
   #connected .cg-detail-dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; border: 0; }
@@ -9884,7 +9931,7 @@ function clearTransient({draft=false,feedback=true}={}){
  if(draft)dirty=false;clearFieldErrors();by('cgError').hidden=true;by('cgError').textContent='';by('cgProgress').textContent='';
  if(feedback){by('cgNotice').textContent='';by('cgFileState').textContent='';lastFeedback='';}
 }
-function revealField(id){const input=by(id);if(!input)return;if(input.closest('.cg-longterm-fields')&&typeof setEntryMode==='function')setEntryMode('full');for(let p=input.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;by('cgForm').querySelectorAll('.cg-field-target').forEach(e=>e.classList.remove('cg-field-target'));(input.closest('label')||input).classList.add('cg-field-target');input.scrollIntoView({block:'center',behavior:'instant'});input.focus({preventScroll:true});}
+function revealField(id){const input=by(id);if(!input)return;if(input.closest('.cg-longterm-fields')&&typeof setEntryMode==='function')setEntryMode('full');window.__cgActivateDataTabFor?.(input);for(let p=input.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;by('cgForm').querySelectorAll('.cg-field-target').forEach(e=>e.classList.remove('cg-field-target'));(input.closest('label')||input).classList.add('cg-field-target');input.scrollIntoView({block:'center',behavior:'instant'});input.focus({preventScroll:true});}
 function fieldLabel(input){return input.closest('label')?.childNodes[0]?.textContent.trim()||'这一项';}
 function invalidField(id,message,related=[]){const error=Error(message);error.fieldId=id;error.related=related;throw error;}
 function showFieldError(error){
@@ -10095,7 +10142,7 @@ const shortInput=x=>String(Number(Number(x).toPrecision(12)));
 const drawWorkspace=drawForm;drawForm=function(...args){drawWorkspace(...args);ConnectedV2.refreshRules();by('cgDataIntro').textContent='';for(const id of ['cg-budget','cg-session','cgGoalMin','cgGoalMax','cgGoalGap'])if(by(id)?.value!=='')by(id).value=shortInput(by(id).value);};
 const diffsWithRules=diffs;diffs=(a,b)=>[...diffsWithRules(a,b),...ConnectedCore.rules.changes(a,b)];
 const readWorkspace=readForm;readForm=function(){const original=game,raw={budget:by('cg-budget').value,session:by('cg-session').value,min:by('cgGoalMin').value,max:by('cgGoalMax').value,gap:by('cgGoalGap').value,mode:by('cgGoalMode').value,unit:by('cgGoalUnit').value,wait:by('cgWaitUnit').value},next=readWorkspace();if(original){if(raw.budget===shortInput(num(original.simulation.observationSeconds)/3600))next.simulation.observationSeconds=original.simulation.observationSeconds;if(raw.session===shortInput(num(original.behavior.sessionMinutes)))next.behavior.sessionMinutes=original.behavior.sessionMinutes;for(const[key,field,unit]of [['minCompletionSeconds','min','unit'],['maxCompletionSeconds','max','unit'],['maxGapSeconds','gap','wait']]){const oldUnit=original.goalUnits?.[unit==='wait'?'wait':'completion']||'hours';if(raw.mode==='set'&&raw[unit]===oldUnit&&original.goals[key]!==null&&raw[field]===shortInput(num(original.goals[key])/units[oldUnit]))next.goals[key]=original.goals[key];}}ConnectedCore.compile(next);return next;};
-const readChecked=readForm;readForm=function(){try{validateFormFields();return readChecked();}catch(error){showFieldError(error);throw error;}};
+const readChecked=readForm;readForm=function(){if(by('cgName')&&!by('cgName').value.trim())by('cgName').value=game?.name||(typeof projectMeta!=='undefined'&&projectMeta?.name)||'未命名项目';try{validateFormFields();return readChecked();}catch(error){showFieldError(error);throw error;}};
 const installCore=install;install=function(g,options){ConnectedCore.compile(g);clearTransient({draft:true});if(previewState)previewState=null;appliedUndo=null;appliedName='';savedWorkspace=false;installCore(g,options);updateChrome();};
 by('cgDiscard').onclick=()=>{const selected=selection();clearTransient({draft:true});stopPlayback();if(!game){formReady=false;selectedRun=null;replay=null;show('empty');return;}drawForm(false);if(currentRuns().length){renderResults();applySelection(selected);show('results');}else{show('simulation');runSummary();}};
 async function runFromData(){if(workspaceView!=='data')show('data');if(saveForm()){show('simulation');await simulate(!!baseRuns.length);}}
@@ -10109,15 +10156,8 @@ by('cgPrimary').onclick=async e=>{
  if(workspaceView==='solutions'){
   if(['no_fault','conflict','insufficient_observation'].includes(searchRecord?.status)&&recordMatches()){
    if(searchRecord.status==='conflict'){openSetting('cg-hours');return;}
-   if(!formReady)drawForm(false);show('data');
-   if(searchRecord.status==='insufficient_observation'){
-    const field=by('cg-budget');field.closest('details').open=true;field.focus();
-   }else{
-    by('cgGoals').open=true;
-    if(searchRecord.status==='no_fault'){by('cgGoalMode').value='set';by('cgGoalFields').hidden=false;dirty=true;}
-    by('cgGoalMin').focus();
-   }
-   updateChrome();return;
+   if(searchRecord.status==='insufficient_observation'){openSetting('cg-budget');return;}
+   openGoalSettings();return;
   }
   if(selectedChoice&&recordMatches()){previewChoice(selectedChoice);return;}
   if(!currentRuns().length){await simulate(false);return;}
@@ -10159,9 +10199,9 @@ function renderSearch(){
  const showGuard=!searching&&needsStackGuard();stackGuard.hidden=!showGuard;
  if(showGuard){by('cgStackGuardText').textContent='当前已应用'+appliedName+'，且未设体验目标。直接重新搜索会在已改数值上反复叠加、不会自动停下。';by('cgStackUndo').hidden=!appliedUndo;}
  const r=searchRecord;if(!r){by('cgSearchState').textContent=currentRuns().length?'按当前卡点计算改法。':'先运行整体检查。';by('cgSearchCards').textContent='';by('cgSearchAudit').textContent='';updateChrome();return;}
- const ids=r.recommendations||[],stale=dirty||!recordMatches()&&!previewState,status={complete:'搜索完成',interrupted_import:'已恢复中断搜索，可继续',cancelled:'搜索已停止',time_budget:'达到运行时限',run_budget:'达到试算次数上限',event_budget:'达到累计事件上限',candidate_budget:'达到本记录候选上限',conflict:'目标冲突',insufficient_observation:'观察期不足',baseline_error:'基准计算中断',already_meets:'当前方案符合目标，建议保持',no_fault:'当前已全部通过',error:'搜索中断'}[r.status]||'搜索进行中';
- by('cgSearchState').textContent=stale?'配置或目标已改，旧推荐已失效；需重新检查和搜索。':r.status==='conflict'?'目标冲突：回访空档超过了等待目标。':status+(ids.length?' · 找到'+ids.length+'个已核对方案':r.reason&&r.status!=='already_meets'?' · '+r.reason:'');if(!stale&&r.status==='conflict')showConflict(r);if(!searchChoiceAllowed(r,selectedChoice))selectedChoice=ids[0]||null;
- by('cgSearchCards').innerHTML=ids.slice(0,searchVisible).map((id,index)=>{const row=r.rows.find(x=>x.id===id),isApplied=currentChoice(id),verdict=stale?'旧配置结果，需重新核对':row.grade.hasGoals&&!row.grade.allMet?'部分改善，仍未达标：'+goalText(r.game,row.grade):goalText(r.game,row.grade);return '<article class="cg-choice'+(id===selectedChoice?' cg-choice-selected':'')+(isApplied?' cg-choice-applied':'')+'"><input type="radio" name="cgChoice" value="'+id+'" aria-label="选择方案'+(index+1)+'"'+(id===selectedChoice?' checked':'')+(stale?' disabled':'')+'><div><h3>方案'+(index+1)+' · '+escape(r.knobs.find(k=>k.id===row.path[0].id).label)+(isApplied?'<span class="cg-applied-badge">当前已应用</span>':'')+'</h3><p class="cg-verdict">'+escape(verdict)+'</p><p>'+escape(changeText(row))+'</p><p>主要收益：'+escape(benefitText(row.grade))+'</p><p class="cg-pace-change">节奏与代价：'+escape(tradeoffText(row))+'</p></div><button type="button" data-search-preview="'+id+'"'+(isApplied?' class="cg-btn-applied"':'')+(stale?' disabled':'')+'>'+(isApplied?'当前已应用 · 查看结果':'预览')+'</button></article>';}).join('');
+ const ids=r.recommendations||[],stale=dirty||!recordMatches()&&!previewState,status={complete:'搜索完成',interrupted_import:'已恢复中断搜索，可继续',cancelled:'搜索已停止',time_budget:'达到运行时限',run_budget:'达到试算次数上限',event_budget:'达到累计事件上限',candidate_budget:'达到本记录候选上限',conflict:'目标冲突',insufficient_observation:'观察期不足',baseline_error:'基准计算中断',already_meets:'当前方案符合目标，建议保持',no_fault:'当前已全部通关，设定体验目标后可按目标寻找调整方案',error:'搜索中断'}[r.status]||'搜索进行中';
+ by('cgSearchState').textContent=stale?'配置或目标已改，旧推荐已失效；需重新检查和搜索。':r.status==='conflict'?'目标冲突：回访空档超过了等待目标。':r.status==='no_fault'&&!ids.length?status:status+(ids.length?' · 找到'+ids.length+'个已核对方案':r.reason&&r.status!=='already_meets'?' · '+r.reason:'');if(!stale&&r.status==='conflict')showConflict(r);if(!searchChoiceAllowed(r,selectedChoice))selectedChoice=ids[0]||null;
+ by('cgSearchCards').innerHTML=ids.slice(0,searchVisible).map((id,index)=>{const row=r.rows.find(x=>x.id===id),isApplied=currentChoice(id),verdict=stale?'旧配置结果，需重新核对':row.grade.hasGoals&&!row.grade.allMet?'部分改善，仍未达标：'+goalText(r.game,row.grade):goalText(r.game,row.grade);return '<article class="cg-choice'+(id===selectedChoice?' cg-choice-selected':'')+(isApplied?' cg-choice-applied':'')+'"><input type="radio" name="cgChoice" value="'+id+'" aria-label="选择方案'+(index+1)+'"'+(id===selectedChoice?' checked':'')+(stale?' disabled':'')+'><div class="cg-choice-body"><div class="cg-choice-head"><h3>方案'+(index+1)+' · '+escape(r.knobs.find(k=>k.id===row.path[0].id).label)+(isApplied?'<span class="cg-applied-badge">当前已应用</span>':'')+'</h3><p class="cg-verdict">'+escape(verdict)+'</p></div><div class="cg-choice-grid"><div class="cg-choice-col"><span>参数改动</span><p>'+escape(changeText(row))+'</p></div><div class="cg-choice-col"><span>主要收益</span><p>'+escape(benefitText(row.grade))+'</p></div><div class="cg-choice-col"><span>节奏与代价</span><p class="cg-pace-change">'+escape(tradeoffText(row))+'</p></div></div></div><button type="button" data-search-preview="'+id+'"'+(isApplied?' class="cg-btn-applied"':'')+(stale?' disabled':'')+'>'+(isApplied?'当前已应用 · 查看结果':'预览')+'</button></article>';}).join('');
  const summary='<p>搜索编号：'+r.seeds.discovery.join('、')+'；独立核对：'+r.seeds.validation.join('、')+'。</p><p>'+r.runs+'次试算，'+r.rows.length+'组修改，'+r.events+'个事件；'+Math.round((r.elapsedMs||0)/1000)+'秒。</p><p>本次有界搜索只改允许的数值和明确勾选的规则模板，最多同时修改'+(r.options.maxJoint||2)+'项。状态、反应和受限公式可手工修改，重新核验后对照；本轮未穷举所有组合。</p><p>生成规则 '+escape(r.version)+'；评价规则 '+escape(r.evaluationVersion||r.version)+'。等待不足1秒或原等待1%的变化，不单独作为明显收益。</p>';by('cgSearchAudit').innerHTML=summary+r.rows.map(row=>'<p>'+escape(row.id+'：'+(row.path||[]).map(p=>(r.knobs.find(k=>k.id===p.id)?.label||p.id)+'='+pretty(p.value)).join('；'))+' · '+escape(row.verified?'已核对':row.state==='invalid'?'配置无效':'独立核对未完成')+(row.errors.length?' · '+escape(row.errors.map(e=>e.message).join('；')):'')+(row.grade?' · '+escape((row.decision||'搜索样本')+'；'+benefitText(row.grade)+'；'+(row.verified?goalText(r.game,row.grade):'搜索样本：'+goalText(r.game,row.grade)+'，待独立核对')):'')+'</p>').join('');updateChrome();
  }finally{renderingSearch=false;}
 }
@@ -10522,7 +10562,7 @@ function selectedTemplates(){const shapes=['constant','linear','geometric','piec
 const optionsBeforeVerification=optionsFromForm;optionsFromForm=function(){const options=optionsBeforeVerification();options.maxJoint=Number(by('cgSearchJoint').value);options.keepCount=Number(by('cgSearchKeep').value);options.templates=selectedTemplates();return options;};
 by('cgManualRules').onclick=()=>{if(!formReady)drawForm(!game);setEntryMode('full');show('data');const [kind,id]=by('cgTemplateTarget').value.split(':');revealField(kind==='reward'?'cgRule-growth-reward-id':'cgRule-growth-upgrades-'+id+'-'+kind+'-id');};
 by('cgShowMore').onclick=()=>{searchVisible+=2;renderSearch();scheduleProjectSave();};by('cgContinueSearch').onclick=()=>startSearch(true);by('cgRestartSearch').onclick=()=>startSearch(false);
-const renderSearchBeforeVerification=renderSearch;renderSearch=function(){renderSearchBeforeVerification();refreshTemplateTargets();const r=searchRecord,stale=dirty||!r||!recordMatches(),count=r?.recommendations.length||0;by('cgShowMore').hidden=count<=searchVisible;by('cgShowMore').disabled=busy;by('cgContinueSearch').disabled=busy||stale||fingerprint(game)!==fingerprint(r?.sourceGame)||!!previewState;by('cgRestartSearch').disabled=busy||dirty||!game;const desired=r?.options.keepCount||3,unchecked=r?.rows.filter(x=>x.grade?.effective&&!x.verified).length||0;by('cgSearchCount').textContent=!r?'':stale?'旧配置的搜索记录已失效。':'已核对'+count+'类有效改法，显示前'+Math.min(searchVisible,count)+'类。'+(count<desired?'少于希望保留的'+desired+'类：'+(['run_budget','event_budget','time_budget','cancelled','interrupted_import','candidate_budget'].includes(r.status)?'本轮预算或运行已停止，剩余候选尚未搜完/核对，可继续。':unchecked?unchecked+'组候选尚未完成独立核对；可在预算内继续。':'本轮已尝试的候选中没有更多不同类且有效的已核对改法。'):'')+(r.status==='running'?'':r.status==='complete'?'本轮预算内的搜索已结束。':'本轮因'+({time_budget:'时限',run_budget:'试算次数',event_budget:'累计事件',cancelled:'手动停止'}[r.status]||r.reason||r.status)+'结束。');const groups=Object.entries(r?.alternatives||{}).filter(([,ids])=>ids.length>1);by('cgSearchVariants').innerHTML=groups.map(([,ids])=>{const hasApplied=ids.slice(1).some(id=>currentChoice(id));return '<details'+(hasApplied?' open':'')+'><summary>'+escape(r.knobs.find(k=>k.id===r.rows.find(x=>x.id===ids[0]).path[0].id).label)+' · 同类另有'+(ids.length-1)+'组已核对数值'+(hasApplied?'<span class="cg-applied-badge">含当前已应用</span>':'')+'</summary>'+ids.slice(1).map(id=>{const row=r.rows.find(x=>x.id===id),isApplied=currentChoice(id);return '<div class="cg-search-variant'+(isApplied?' cg-choice-applied':'')+'"><p>'+escape(changeText(row))+(isApplied?'<span class="cg-applied-badge">当前已应用</span>':'')+'</p><p>'+escape(benefitText(row.grade)+'；'+tradeoffText(row))+'</p><button type="button" data-variant-preview="'+id+'"'+(isApplied?' class="cg-btn-applied"':'')+(stale?' disabled':'')+'>'+(isApplied?'当前已应用 · 查看结果':'预览这组数值')+'</button></div>';}).join('')+'</details>';}).join('');for(const id of r?.recommendations.slice(0,searchVisible)||[]){const card=by('cgSearchCards').querySelector('[data-search-preview="'+id+'"]')?.closest('article');if(card&&!card.querySelector('[data-stability]')){const b=make('button','','扩大随机验证');b.type='button';b.dataset.stability=id;b.disabled=busy||stale;card.append(b);}}};
+const renderSearchBeforeVerification=renderSearch;renderSearch=function(){renderSearchBeforeVerification();refreshTemplateTargets();const r=searchRecord,stale=dirty||!r||!recordMatches(),count=r?.recommendations.length||0,terminalEmpty=!stale&&!count&&['no_fault','already_meets','conflict','insufficient_observation'].includes(r?.status);by('cgSearchMore').hidden=!r||terminalEmpty;by('cgShowMore').hidden=count<=searchVisible;by('cgShowMore').disabled=busy;by('cgContinueSearch').disabled=busy||stale||fingerprint(game)!==fingerprint(r?.sourceGame)||!!previewState;by('cgRestartSearch').disabled=busy||dirty||!game;const desired=r?.options.keepCount||3,unchecked=r?.rows.filter(x=>x.grade?.effective&&!x.verified).length||0;by('cgSearchCount').textContent=!r||terminalEmpty?'':stale?'旧配置的搜索记录已失效。':'已核对'+count+'类有效改法，显示前'+Math.min(searchVisible,count)+'类。'+(count<desired?'少于希望保留的'+desired+'类：'+(['run_budget','event_budget','time_budget','cancelled','interrupted_import','candidate_budget'].includes(r.status)?'本轮预算或运行已停止，剩余候选尚未搜完/核对，可继续。':unchecked?unchecked+'组候选尚未完成独立核对；可在预算内继续。':'本轮已尝试的候选中没有更多不同类且有效的已核对改法。'):'')+(r.status==='running'?'':r.status==='complete'?'本轮预算内的搜索已结束。':'本轮因'+({time_budget:'时限',run_budget:'试算次数',event_budget:'累计事件',cancelled:'手动停止'}[r.status]||r.reason||r.status)+'结束。');const groups=Object.entries(r?.alternatives||{}).filter(([,ids])=>ids.length>1);by('cgSearchVariants').innerHTML=groups.map(([,ids])=>{const hasApplied=ids.slice(1).some(id=>currentChoice(id));return '<details'+(hasApplied?' open':'')+'><summary>'+escape(r.knobs.find(k=>k.id===r.rows.find(x=>x.id===ids[0]).path[0].id).label)+' · 同类另有'+(ids.length-1)+'组已核对数值'+(hasApplied?'<span class="cg-applied-badge">含当前已应用</span>':'')+'</summary>'+ids.slice(1).map(id=>{const row=r.rows.find(x=>x.id===id),isApplied=currentChoice(id);return '<div class="cg-search-variant'+(isApplied?' cg-choice-applied':'')+'"><p>'+escape(changeText(row))+(isApplied?'<span class="cg-applied-badge">当前已应用</span>':'')+'</p><p>'+escape(benefitText(row.grade)+'；'+tradeoffText(row))+'</p><button type="button" data-variant-preview="'+id+'"'+(isApplied?' class="cg-btn-applied"':'')+(stale?' disabled':'')+'>'+(isApplied?'当前已应用 · 查看结果':'预览这组数值')+'</button></div>';}).join('')+'</details>';}).join('');for(const id of r?.recommendations.slice(0,searchVisible)||[]){const card=by('cgSearchCards').querySelector('[data-search-preview="'+id+'"]')?.closest('article');if(card&&!card.querySelector('[data-stability]')){const b=make('button','','扩大随机验证');b.type='button';b.dataset.stability=id;b.disabled=busy||stale;card.append(b);}}};
 by('cgSearchVariants').onclick=e=>{const b=e.target.closest('[data-variant-preview]');if(b)previewChoice(b.dataset.variantPreview);};
 
 const stabilityPanel=make('section','cgStability','<h3>扩大随机验证（可选）</h3><p>使用新随机编号对修改前后做同编号配对验证。</p><div class="fields"><label>每侧验证次数<select id="cgStabilityCount"><option value="30">30次</option><option value="100">100次</option><option value="300">300次</option></select></label><label>时限（秒）<input id="cgStabilitySeconds" type="number" min="1" max="300" value="30"></label><label>累计事件上限<input id="cgStabilityEvents" type="number" min="100" max="500000" value="100000"></label></div><div class="actions"><button type="button" id="cgRunStability">验证选中方案</button><button type="button" id="cgCancelStability" hidden>停止验证</button><button type="button" id="cgExportStability" disabled>导出验证记录</button></div><progress id="cgStabilityProgress" hidden></progress><p id="cgStabilityState" role="status">先选一个已核对候选。</p><div id="cgStabilityOutput"></div>');solutionView.append(stabilityPanel);
@@ -10907,12 +10947,14 @@ meridianForm.onsubmit=async e=>{
       if (!el || !dataView.contains(el)) return;
       if (el.closest('#cgCalibration, #cgRuleEvidence')) {
         if (activeTab !== 'verify') { activeTab = 'verify'; classifyPanels(); }
-      } else if (el.closest('.cg-longterm-fields, [data-panel="cgStageRules"], [data-panel="cgUpgradeRules"], [data-panel="cgEconomy"], #cgGoals')) {
+      } else if (el.closest('.cg-longterm-fields, [data-panel="cgStageRules"], [data-panel="cgUpgradeRules"], [data-panel="cgEconomy"], #cgGoals, [id^="cgRule-growth-"]')) {
+        if (dataView.classList.contains('cg-single-mode') && typeof setEntryMode === 'function') setEntryMode('full');
         if (activeTab !== 'economy') { activeTab = 'economy'; classifyPanels(); }
       } else if (el.closest('#cgForm')) {
         if (activeTab !== 'combat') { activeTab = 'combat'; classifyPanels(); }
       }
     }
+    window.__cgActivateDataTabFor = activateForElement;
 
     dataView.addEventListener('focusin', e => activateForElement(e.target));
 
@@ -11061,7 +11103,7 @@ meridianForm.onsubmit=async e=>{
       const text = (what.textContent || '').trim();
       if (text === lastWhat) return;
       lastWhat = text;
-      if (!text) { kpis.hidden = true; return; }
+      if (!text) { kpis.hidden = true; results.classList.remove('cg-has-kpis'); return; }
 
       const doneMatch = text.match(/(\d+关全部完成)/);
       const stopMatch = text.match(/(停在第[^；。]+关)/);
@@ -11084,6 +11126,7 @@ meridianForm.onsubmit=async e=>{
         ['失败 / 购买', `${totalFail} 场失败 · ${purchaseRows} 笔购买`, false]
       ];
       kpis.hidden = false;
+      results.classList.add('cg-has-kpis');
       kpis.innerHTML = cards.map(([k, v, accent]) =>
         `<div class="cg-kpi${accent ? ' cg-kpi-accent' : ''}"><span>${k}</span><strong>${v}</strong></div>`
       ).join('');
@@ -11147,18 +11190,21 @@ meridianForm.onsubmit=async e=>{
       const isDirty = (state?.textContent || '').includes('未保存') || sText.includes('撤回');
       const inData = !document.getElementById('cgData')?.hidden;
 
-      // Sync inline header button labels with real primary state
+      // Show bottom dock ONLY when editing data, running/busy, previewing, or holding unsaved changes
+      const dockVisible = inData || isBusy || isPreview || isDirty;
+      bar.classList.toggle('cg-dock-hidden', !dockVisible);
+
+      // Sync inline header button labels with real primary state, and hide duplicates when bottom dock is active
       if (solPrimary()) {
         solPrimary().textContent = pText || '查找解决方案';
         solPrimary().disabled = primary.disabled;
+        solPrimary().hidden = dockVisible;
       }
       if (resSearch() && !document.getElementById('cgResults')?.hidden) {
         resSearch().textContent = pText || '查找解决方案';
         resSearch().disabled = primary.disabled;
+        resSearch().hidden = dockVisible;
       }
-
-      // Show bottom dock ONLY when editing data, running/busy, previewing, or holding unsaved changes
-      bar.classList.toggle('cg-dock-hidden', !(inData || isBusy || isPreview || isDirty));
     }
 
     syncBarVisibility();
