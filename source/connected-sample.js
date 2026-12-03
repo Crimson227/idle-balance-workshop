@@ -1,5 +1,5 @@
 let sampleWorking=false,sampleFingerprint='',sampleResult=null,sampleStatusText='';
-const sampleSection=make('section','cgSample','<div class="cg-section-heading"><h3>先检查一场战斗</h3><button type="button" id="cgCalculateSample">按当前数据计算</button></div><p id="cgSampleState" role="status">只需双方当前属性和战斗规则。关卡、金币、升级与离线配置可稍后补齐。</p><div id="cgSampleOutput"></div>');sampleSection.className='cg-battle-sample';by('cgData').querySelector('h2').after(sampleSection);
+const sampleSection=make('section','cgSample','<div class="cg-section-heading"><h3>单场战斗测算</h3><button type="button" id="cgCalculateSample">计算这场战斗</button></div><p id="cgSampleState" role="status">按当前双方属性与规则即时验算。</p><div id="cgSampleOutput"></div>');sampleSection.className='cg-battle-sample';by('cgData').querySelector('h2').after(sampleSection);
 const completionSection=make('nav','cgDataCompletion');completionSection.setAttribute('aria-label','填写进度');completionSection.className='cg-data-completion';sampleSection.before(completionSection);
 function refreshCompletion(){if(!formReady||workspaceView!=='data')return;const groups=[['角色和敌人',['cgActor-player','cgActor-enemy'],'cg-player-hp'],['关卡和升级',['cgStageRules','cgUpgradeRules'],'cg-stageCount'],['奖励和回访',[],'cg-income']];completionSection.innerHTML=groups.map(([name,panels,focus])=>{const inputs=panels.length?panels.flatMap(panel=>Array.from(by('cgForm').querySelectorAll('[data-panel="'+panel+'"] input:not([type=checkbox]),[data-panel="'+panel+'"] select[id$="-rank"]'))):['cg-rewardBase','cg-rewardStep','cg-initialCoins','cg-income','cg-session','cg-cap','cg-hours'].map(by).filter(Boolean),missing=inputs.filter(e=>!e.disabled&&e.value.trim()==='').length;return '<button type="button" data-completion="'+focus+'"><span>'+name+'</span><strong>'+(missing?'还缺'+missing+'项':'已填写，可检查')+'</strong></button>';}).join('');}
 completionSection.onclick=e=>{const b=e.target.closest('[data-completion]');if(b)revealField(b.dataset.completion);};
@@ -46,7 +46,7 @@ const drawBeforeSample=drawForm;drawForm=function(...args){const value=drawBefor
 by('cgForm').addEventListener('input',()=>{staleSample();refreshCompletion();});by('cgForm').addEventListener('change',()=>{staleSample();refreshCompletion();});by('cgForm').addEventListener('click',e=>{if(e.target.closest('button'))queueMicrotask(refreshCompletion);});
 function sampleOutdated(){try{return battleSampleKey(currentSampleInput())!==sampleFingerprint;}catch{return true;}}
 const projectBeforeSample=project;project=function(includeResults=false){return {...projectBeforeSample(includeResults),...(sampleResult?{battleSample:{...copy(sampleResult),stale:sampleOutdated(),version:'battle-sample-1.0.0'}}:{})};};
-function clearSample(){sampleResult=null;sampleFingerprint='';sampleStatusText='';by('cgSampleOutput').textContent='';by('cgSampleState').textContent='只需双方当前属性和战斗规则。关卡、金币、升级与离线配置可稍后补齐。';sampleSection.classList.remove('cg-sample-stale');}
+function clearSample(){sampleResult=null;sampleFingerprint='';sampleStatusText='';by('cgSampleOutput').textContent='';by('cgSampleState').textContent='按当前双方属性与规则即时验算。';sampleSection.classList.remove('cg-sample-stale');}
 const resetBeforeSample=resetWorkspace;resetWorkspace=function(...args){clearSample();return resetBeforeSample(...args);};
 const installBeforeSample=install;install=function(...args){clearSample();return installBeforeSample(...args);};
 let checkedConflict='',pendingConflictRun=false;
@@ -61,20 +61,20 @@ by('cgForm').addEventListener('input',e=>{if(/^cgGoal|^cgWait|^cg-(behavior|hour
 function battleConclusion(input,result){
  if(result.battle.outcome==='interrupted_budget')return '<p>已恢复旧版单击算例；整场战斗尚未计算，点击计算查看能否通过。</p>';
  const b=result.battle,meaning=b.outcome==='win'?'能过这场战斗':b.outcome==='death'?'这场会先死亡':b.outcome==='draw'?'双方同归于尽，未通过':'限时内打不赢',reason=b.outcome==='win'?'击倒敌人时，角色剩余'+f(b.playerHp)+'点生命。':b.outcome==='death'?'角色生命先降到0，敌人仍剩'+f(b.enemyHp)+'点生命。':b.outcome==='draw'?'双方在同一时刻生命降到0。':'到'+time(input.rules.timeoutSeconds)+'战斗时限，敌人仍剩'+f(b.enemyHp)+'点生命；本次输出未能在限时内击倒敌人。';
- return '<section class="cg-single-result" aria-label="单场战斗结果"><h4>'+meaning+'</h4><p>'+escape(reason)+'</p><p>战斗耗时 <strong>'+time(b.time)+'</strong>；角色 / 敌人剩余生命 '+f(b.playerHp)+' / '+f(b.enemyHp)+'点。</p><p class="cg-single-scope">本次计算：当前双方属性的一场战斗，编号'+input.seed+'。攒钱、升级、计划离线、换关间隔和总周期尚未计算。</p></section>';
+ return '<section class="cg-single-result" aria-label="单场战斗结果"><h4>'+meaning+'</h4><p>'+escape(reason)+'</p><p>耗时 <strong>'+time(b.time)+'</strong> · 剩余生命 '+f(b.playerHp)+' / '+f(b.enemyHp)+'</p><p class="cg-single-scope">单场算例（编号 '+input.seed+'），不含经济与离线周期。</p></section>';
 }
-const entryModePanel=make('nav','cgEntryMode','<p id="cgEntryScope"></p><div class="actions"><button type="button" data-entry-mode="battle">先检查单场战斗</button><button type="button" data-entry-mode="full">继续补长期配置 / 完整配置</button></div>');entryModePanel.setAttribute('aria-label','本次检查范围');completionSection.before(entryModePanel);
+const entryModePanel=make('nav','cgEntryMode','<p id="cgEntryScope"></p><div class="actions"><button type="button" data-entry-mode="battle">单场战斗</button><button type="button" data-entry-mode="full">完整配置</button></div>');entryModePanel.setAttribute('aria-label','本次检查范围');completionSection.before(entryModePanel);
 const fieldFix=make('div','cgFieldFix');fieldFix.hidden=true;fieldFix.setAttribute('role','alert');by('cgForm').before(fieldFix);
 const pendingIntakeNote=make('section','cgPendingIntake','<p id="cgPendingIntakeText"></p><button type="button" id="cgReviewIntake">处理导入中的待确认项</button>');pendingIntakeNote.hidden=true;entryModePanel.after(pendingIntakeNote);
 function entryMode(){return projectMeta.entryMode||(game?'full':'battle');}
 function syncEntryLayout(){
  if(!formReady||!by('cgV2Editor')){entryModePanel.hidden=true;return;}
  entryModePanel.hidden=false;const single=entryMode()==='battle',root=by('cgFieldGroups');
- let settings=by('cgSingleSettings');if(!settings){settings=make('details','cgSingleSettings','<summary>战斗时限与试算编号</summary><p>以下为明确的默认规则，可按你的游戏修改。单场使用第一个试算编号。</p><div class="fields"></div>');root.append(settings);for(const id of ['cg-timeout','cg-armorK','cg-seeds'])settings.querySelector('.fields').append(by(id).closest('label'));}
+ let settings=by('cgSingleSettings');if(!settings){settings=make('details','cgSingleSettings','<summary>战斗时限与试算编号</summary><p>单场默认使用第一个试算编号。</p><div class="fields"></div>');root.append(settings);for(const id of ['cg-timeout','cg-armorK','cg-seeds'])settings.querySelector('.fields').append(by(id).closest('label'));}
  for(const node of Array.from(root.children))if(node.tagName==='DETAILS'&&node!==settings)node.classList.add('cg-longterm-fields');
  for(const panel of ['cgStageRules','cgUpgradeRules','cgEconomy'])by('cgV2Editor').querySelector('[data-panel="'+panel+'"]')?.classList.add('cg-longterm-fields');
  by('cgGoals').classList.add('cg-longterm-fields');for(const node of by('cgV2Editor').querySelectorAll('[data-panel^="cgRule-growth-"]'))node.classList.add('cg-longterm-fields');
- by('cgData').classList.toggle('cg-single-mode',single);completionSection.hidden=single;by('cgEntryScope').textContent=single?'先填双方当前属性，算能不能过、哪里卡、要打多久。长期配置可以稍后补。':'完整配置：沿用已填的战斗属性，再补关卡、金币、升级与回访。';
+ by('cgData').classList.toggle('cg-single-mode',single);completionSection.hidden=single;by('cgEntryScope').textContent=single?'仅填战斗属性，快速验算单场胜负与耗时。':'含关卡成长、强化经济与回访节奏。';
  for(const button of entryModePanel.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.entryMode===entryMode()));
  const nameLabel=by('cgName').closest('label');nameLabel.firstChild.textContent=single?'项目名称（可空，不参与单场计算）':'游戏名称';
  let namePanel=by('cgProjectName');if(!namePanel){namePanel=make('details','cgProjectName','<summary>项目名称（可选）</summary>');by('cgFieldGroups').after(namePanel);}namePanel.hidden=!single;if(single){namePanel.append(nameLabel);namePanel.after(sampleSection);}else{by('cgFieldGroups').before(nameLabel);by('cgForm').prepend(sampleSection);}
