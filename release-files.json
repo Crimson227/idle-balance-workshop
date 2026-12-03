@@ -2,8 +2,8 @@
   "files": [
     {
       "file": "index.html",
-      "bytes": 1915572,
-      "sha256": "127d7212fb0a9b2646a636ede48355680ec90f47be05a41d52ab1b130fdae154"
+      "bytes": 1915551,
+      "sha256": "ae5291c932b21f35cef6f1179d4b25226ccbeb8e522455817d1be96522fc4aab"
     },
     {
       "file": "支持资料/回访与攻击依赖对照/正式复核_202612/07_十二种子汇总.json",
@@ -179,12 +179,7 @@
       "file": "支持资料/表格导入/xlsx.full.min.js",
       "bytes": 951904,
       "sha256": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
-    },
-    {
-      "file": "数值工坊.html",
-      "bytes": 1915572,
-      "sha256": "127d7212fb0a9b2646a636ede48355680ec90f47be05a41d52ab1b130fdae154"
     }
   ],
-  "totalBytes": 148674080
+  "totalBytes": 146758487
 }

@@ -10,6 +10,7 @@ import tempfile
 
 
 RETIRED_PAGES = (
+    "数值工坊.html",
     "02_配置模板.html",
     "04_多属性战斗诊断.html",
     "06_成长模拟与卡点诊断.html",
@@ -41,12 +42,11 @@ def build(output):
         if output != dist.resolve():
             shutil.copytree(dist, output, dirs_exist_ok=True)
         output.mkdir(parents=True, exist_ok=True)
-        for name in ["数值工坊.html"]:
+        for name in ["index.html"]:
             html = (stage / name).read_text(encoding="utf-8")
             html = html.replace("离线可用 · 数据留在本机", "计算在浏览器完成 · 设置可导出")
             html = html.replace("本地运行 · 文件可保存", "计算在浏览器完成 · 设置可导出")
             (output / name).write_text(html, encoding="utf-8")
-        shutil.copyfile(output / "数值工坊.html", output / "index.html")
         for name in RETIRED_PAGES:
             (output / name).unlink(missing_ok=True)
         records = [

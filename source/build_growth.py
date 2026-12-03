@@ -18,5 +18,5 @@ text=text.replace('__SHELL__',(build/'workbench-shell.js').read_text(encoding='u
 text=text.replace('</style>',(build/'workshop-redesign.css').read_text(encoding='utf8')+'</style>',1)
 text=text.replace('</body>','<script src="支持资料/表格导入/xlsx.full.min.js"></script><script>'+(build/'connected-bundle.js').read_text(encoding='utf8')+'\n'+(build/'workshop-redesign.js').read_text(encoding='utf8')+'</script></body>')
 text=text.replace('__ATTRIBUTE_DATA__',(build/'attribute-catalog.json').read_text(encoding='utf-8')).replace('__ATTRIBUTE_PAGE__','growth').replace('__ATTRIBUTE_HELP__',(build/'attribute-help.js').read_text(encoding='utf-8'))
-(root/'数值工坊.html').write_text(text,encoding='utf-8')
+(root/'index.html').write_text(text,encoding='utf-8')
 print('Built growth workbench')
