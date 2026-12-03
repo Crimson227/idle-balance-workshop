@@ -492,6 +492,102 @@ body.connected-active #connected>div#cgActionBar{position:fixed;bottom:0;left:18
 #cgStability{border-top:2px solid currentColor;margin-top:32px;padding-top:20px}
 #cgStabilityProgress{width:100%}
 @media(max-width:600px){.cg-real-metric{grid-template-columns:minmax(0,1fr) 110px;gap:10px}.cg-optional-check fieldset{padding:10px}.cg-choice>[data-stability]{grid-column:2/-1;justify-self:start}.cg-check-table{min-width:600px}}
+/* Shared reading rhythm for the editor, reports and dialogs. Keep data and rules intact. */
+body.connected-active {
+  --workshop-text: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-family: var(--workshop-text);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+#connected, #connected *, #connected *::before, #connected *::after { box-sizing: border-box; }
+#connected h1, #connected h2, #connected h3, #connected h4,
+#connected summary, #connected label, #connected legend,
+#connected button, #connected input, #connected select, #connected textarea,
+#connected .cg-top h1, #connected .connected-nav button::before, #connected .cg-section-heading h3,
+#connected #cgRecentProjects > h3, #connected #cgFieldGroups details > summary,
+#connected [data-panel="cgMechanisms"] > summary small {
+  font-family: var(--workshop-text);
+  letter-spacing: normal;
+}
+#connected h2, #connected #cgData.cg-single-mode > h2 {
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 0 0 20px;
+  text-wrap: pretty;
+}
+#connected h3, #connected #cgRecentProjects > h3 { font-size: 20px; line-height: 1.5; font-weight: 600; }
+#connected .cg-section-heading h3 { font-size: 20px; line-height: 1.5; font-weight: 600; }
+#connected h4 { font-size: 17px; line-height: 1.5; margin-block: 12px 8px; }
+#connected #cgEmpty h2 { font-size: clamp(32px, 3.2vw, 46px); line-height: 1.4; letter-spacing: normal; max-width: 12em; }
+#connected #cgFieldGroups details > summary,
+#connected #cgFieldGroups .cg-actors-entry > details > summary { font-size: 18px; line-height: 1.55; font-weight: 600; }
+#connected #cgV2Editor details details > summary,
+#connected .cg-optional-check > summary { font-size: 16px; line-height: 1.6; }
+#connected summary { overflow-wrap: anywhere; padding-block: 8px; }
+#connected p { line-height: 1.75; overflow-wrap: break-word; }
+#connected label, #connected legend { font-size: 14px; line-height: 1.6; }
+#connected small, #connected .cg-rule-note, #connected .cg-rule-off,
+#connected .cg-rule-internal { font-size: 13px; line-height: 1.65; }
+#connected .fields > label, #connected .cg-real-metric > label,
+#connected #cgCalibration > label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#connected .fields > label > small { margin: 0; }
+#connected .fields { align-items: start; row-gap: 20px; }
+#connected .cg-actors-entry { gap: 32px; }
+#connected #cgFieldGroups .cg-actors-entry .fields { gap: 18px 20px; }
+#connected input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+#connected select, #connected textarea {
+  display: block; width: 100%; min-width: 0; max-width: 100%;
+  font-size: 16px; line-height: 1.5; min-height: 44px;
+  padding: 10px 12px; font-variant-numeric: tabular-nums;
+}
+#connected button { font-size: 14px; line-height: 1.5; min-height: 44px; padding: 10px 16px; white-space: normal; }
+#connected input[type=checkbox], #connected input[type=radio] {
+  width: 18px; height: 18px; min-height: 18px; flex: 0 0 18px; margin: 0; padding: 0;
+}
+#connected #cgCalibration > .cg-real-confirm, #connected .cg-real-confirm, #connected .cg-rule-checks label,
+#connected .cg-rule-consume label, #connected .fields > .cg-switch { flex-direction: row; align-items: center; gap: 8px; }
+#connected .cg-real-metric { gap: 18px 20px; margin-block: 16px; }
+#connected .cg-check-table { width: 100%; table-layout: auto; font-size: 14px; }
+#connected #cgRealOutput, #connected #cgStabilityOutput { max-width: 100%; overflow-x: auto; }
+#connected table th, #connected table td { line-height: 1.6; vertical-align: top; }
+#connected table th { font-size: 14px; }
+#connected .cg-check-table th, #connected .cg-check-table td { padding: 12px; overflow-wrap: anywhere; }
+#connected .cg-check-table td:last-child { min-width: 150px; }
+#connected .cg-check-table button { min-height: 36px; font-size: 13px; padding: 7px 10px; margin: 2px 4px 2px 0; }
+#connected .cg-top h1 { font-family: var(--workshop-text); font-size: 16px; line-height: 1.5; }
+#connected .cg-top p { font-size: 12px; line-height: 1.5; }
+#connected .cg-dialog-head h2 { font-family: var(--workshop-text); font-size: 22px; line-height: 1.5; }
+#connected .cg-project-row h4 { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+#connected code, #connected pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; line-height: 1.7; }
+@media (max-width: 1100px) {
+  #connected .cg-actors-entry { gap: 24px; }
+  #connected #cgFieldGroups .cg-actors-entry .fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  #connected h2, #connected #cgData.cg-single-mode > h2 { font-size: 24px; }
+  #connected #cgEmpty h2 { font-size: 32px; }
+  #connected .cg-top { gap: 8px; padding-inline: 12px; }
+  #connected .cg-wordmark { min-width: 72px; font-size: 18px; }
+  #connected .cg-top h1 { font-size: 14px; }
+  #connected #cgProjects, #connected #cgFiles { padding: 8px; font-size: 13px; }
+  #connected .cg-actors-entry { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  #connected #cgFieldGroups .cg-actors-entry .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #connected .cg-real-metric { grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr); gap: 16px 12px; }
+  #connected .cg-check-table { min-width: 650px; }
+  #connected #cgPrimary, #connected #cgSecondary { min-width: 0; max-width: none; flex: 1 1 0; font-size: 14px; }
+}
+@media (max-width: 480px) {
+  #connected #cgFieldGroups .cg-actors-entry .fields { grid-template-columns: minmax(0, 1fr); }
+  #connected .cg-top { flex-wrap: wrap; height: 112px; align-content: center; gap: 4px 10px; }
+  #connected .cg-top-title { flex: 1; min-width: 0; }
+  #connected #cgProjects, #connected #cgFiles { min-height: 34px; padding: 5px 10px; }
+  #connected #cgProjects { margin-left: auto; }
+  #connected .cg-rail { top: 112px; }
+  body.connected-active #connected { padding-top: 184px; }
+  #connected .cg-real-metric { grid-template-columns: minmax(0, 1fr); }
+}
 </style></head><body class="growth-page"><a class="skip-link" href="#workspace">跳到主要内容</a><div class="app-shell"><aside class="sidebar" aria-label="工作台导航"><a class="brand" href="数值工坊.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 28h30M6 22l8-8 7 4 9-13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 22h3m20-17h4v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span class="brand-copy"><strong>数值工坊</strong><span>让每次改动有据可查</span></span></a><div class="tool-switch" aria-label="选择工具"><a href="06_成长模拟与卡点诊断.html" aria-current="page">成长节奏</a><a href="04_多属性战斗诊断.html">战斗属性</a><a href="02_配置模板.html">关卡数值表</a></div><nav class="section-nav" aria-label="本页导航"><a href="#start"><span class="nav-index">01</span>推荐与对照</a><a href="#adjustments"><span class="nav-index">02</span>修改设置</a><a href="#results"><span class="nav-index">04</span>本次结果</a><a href="#diagnosis"><span class="nav-index">05</span>卡点与记录</a><a href="#storage"><span class="nav-index">06</span>保存与反馈</a><a href="#attributeFinder"><span class="nav-index">03</span>属性填哪里</a></nav><div class="sidebar-bottom"><span class="local-mark" aria-hidden="true"></span>计算在浏览器完成 · 设置可导出</div></aside><main class="workspace" id="workspace" tabindex="-1">
 <header class="workspace-header"><div><h1>让战斗、升级<br>和过关一起算。</h1><p>同一份游戏数据，查看实际过程，再比较改法。</p></div><figure class="editorial-preview"><svg viewBox="0 0 340 290" width="340" height="290" role="img" aria-label="遗迹守卫五通道示例编号42的实际回访进度"><rect x="38" y="166" width="66" height="84" fill="#20211f"/><text x="71" y="152" fill="#20211f" text-anchor="middle" font-size="24">24</text><text x="71" y="277" fill="#62615b" text-anchor="middle" font-size="13">第1次回访</text><rect x="134" y="78.5" width="66" height="171.5" fill="#20211f"/><text x="167" y="64.5" fill="#20211f" text-anchor="middle" font-size="24">49</text><text x="167" y="277" fill="#62615b" text-anchor="middle" font-size="13">第2次回访</text><rect x="230" y="40" width="66" height="210" fill="#b43632"/><text x="263" y="26" fill="#20211f" text-anchor="middle" font-size="24">60</text><text x="263" y="277" fill="#62615b" text-anchor="middle" font-size="13">第3次回访</text></svg><figcaption>柱高表示累计通过关数。0、5、12小时回访。<br>《遗迹守卫》v2，编号42；可载入后修改并复算。</figcaption></figure></header>
 <section id="connected" aria-label="我的游戏数值工作台">
