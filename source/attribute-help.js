@@ -2,7 +2,7 @@
  'use strict';
  const normalize=s=>String(s).toLowerCase().replace(/[\d.＋+%％\-]/g,'').replace(/我方|自己|角色|敌方|敌人|怪物|我的|的|[\s，,：:（）()]/g,'');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const file={growth:'06_成长模拟与卡点诊断.html',battle:'04_多属性战斗诊断.html'};
+ const file={growth:'数值工坊.html',battle:'数值工坊.html'};
  function find(catalog,query){const q=normalize(query);if(!q)return [];const found=catalog.fields.map(f=>{const names=[f.key,f.label,...f.aliases].map(normalize);return {field:f,rank:names.includes(q)?3:names.some(n=>n.includes(q))?2:names.some(n=>q.includes(n)&&n.length>1)?1:0};}).filter(x=>x.rank).sort((a,b)=>b.rank-a.rank);return found.some(x=>x.rank===3)?found.filter(x=>x.rank===3):found;}
  function target(field,side){return field.page==='growth'?'rule-'+field.key:['player','enemy'].includes(side)?side+'-'+field.key:null;}
  function hint(field,side,query=''){
