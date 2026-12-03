@@ -1667,6 +1667,32 @@ body.connected-active #connected > div#cgActionBar {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
+#connected .cg-benefit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+#connected .cg-benefit-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+#connected .cg-benefit-list dt {
+  color: var(--muted);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+#connected .cg-benefit-list dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
 #connected .cg-choice > [data-stability] { grid-column: 2 / -1; justify-self: start; margin-top: 12px; }
 #connected #cgSearchMore {
   margin: 28px 0 20px;
